@@ -1,0 +1,21 @@
+{
+  "name": "artistislive-ai-cuatro-archivos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Versión local de ArtistIsLive AI con index.html, style.css, app.js y data.json conectados.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "bot:weverse": "node bot/weverse-notice-bot.mjs",
+    "bot:install-browser": "playwright install chromium",
+    "test": "node --test tests/*.test.mjs",
+    "test:scraper": "node --test tests/scraper-title.test.mjs tests/scraper-core.test.mjs",
+    "bot:lives": "node bot/weverse-live-bot.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.57.0"
+  },
+  "engines": {
+    "node": ">=20.9.0"
+  }
+}

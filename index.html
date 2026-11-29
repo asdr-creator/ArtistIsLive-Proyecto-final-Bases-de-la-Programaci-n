@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <!-- Metadatos, título, hoja de estilos y script principal de la aplicación. -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101018">
+  <meta name="description" content="ArtistIsLive AI: panel para organizar avisos públicos de comunidades de Weverse.">
+  <title>ArtistIsLive AI — Tu K-Pop sin sobrecarga</title>
+  <link rel="preload" href="/assets/live-stage.png" as="image">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <!-- Navegación superior: marca, accesos a módulos y selector de tema. -->
+  <header class="topbar">
+    <a class="brand" href="#inicio" aria-label="ArtistIsLive AI, inicio">
+      <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span>ArtistIsLive <b>AI</b></span>
+    </a>
+    <nav class="main-nav" aria-label="Navegación principal">
+      <a href="#artists">Mis artistas</a>
+      <a href="#highlights">Highlights</a>
+      <a href="#lives">Lives</a>
+      <a href="#notifications">Notification Center</a>
+      <a href="#feed">Clean Feed</a>
+    </nav>
+    <div class="top-actions">
+      <button id="themeToggle" class="theme-toggle" type="button" aria-label="Cambiar tema" title="Cambiar tema">☼</button>
+      <span class="profile-chip"><span class="avatar">SL</span><span>Mi espacio</span></span>
+    </div>
+  </header>
+
+  <main id="inicio">
+    <!-- Portada del proyecto: mensaje principal, explicación y accesos rápidos. -->
+    <section class="hero">
+      <div class="hero-shade"></div>
+      <div class="hero-content wrap">
+        <div class="eyebrow"><span class="pulse-dot"></span> ADIÓS A LA FATIGA DIGITAL DEL FANDOM</div>
+        <h1>Tu contenido favorito de los artistas, <span>libre de sobrecarga</span> e información invasiva</h1>
+        <p class="hero-copy">Centralizamos, filtramos y agrupamos publicaciones relevantes, resúmenes de Lives y alertas configurables para evitar la fatiga digital.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#notifications">✦ Configurar mi Resumen Inteligente</a>
+          <a class="button button-ghost" href="#artists">Elegir mis artistas <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="hero-stats" aria-label="Resumen del proyecto">
+          <div class="stat"><strong>-87%</strong><span>notificaciones</span></div>
+          <div class="stat"><strong>12K</strong><span>spam filtrado hoy</span></div>
+          <div class="stat"><strong>5 min</strong><span>para ponerte al día</span></div>
+        </div>
+      </div>
+      <div class="hero-note">MÉTRICAS ILUSTRATIVAS DEL PROTOTIPO · AVISOS PÚBLICOS</div>
+    </section>
+
+    <!-- Panel de trabajo: concentra artistas, avisos, Lives y preferencias. -->
+    <section class="dashboard wrap" aria-labelledby="dashboardTitle">
+      <div class="section-heading">
+        <div><p class="section-kicker">TU ESPACIO PERSONAL</p><h2 id="dashboardTitle">Tu panel de hoy</h2><p class="muted">Todo lo importante, en un solo lugar y sin ruido.</p></div>
+        <div class="connection-state"><span class="state-light"></span><span id="connectionText">Conectando con data.json…</span></div>
+      </div>
+
+      <!-- Administración de comunidades seguidas y directorio de descubrimiento. -->
+      <section id="artists" class="panel artists-panel" aria-labelledby="artistsTitle">
+        <div class="panel-heading">
+          <div class="heading-icon icon-pink">♧</div>
+          <div><p class="section-kicker">PERSONALIZA TU FEED</p><h2 id="artistsTitle">Mis artistas</h2><p class="muted small">Busca entre los grupos y solistas disponibles en Weverse. Tus cambios se guardan automáticamente y seguirán aquí la próxima vez que entres.</p></div>
+          <span id="artistCount" class="count-pill">0 comunidades</span>
+        </div>
+        <div id="communityList" class="community-grid" aria-live="polite">
+          <div class="skeleton-card"></div><div class="skeleton-card"></div>
+        </div>
+
+        <!-- Buscador del directorio inicial de comunidades públicas. -->
+        <section class="discovery-panel" aria-labelledby="discoveryTitle">
+          <div class="discovery-heading">
+            <div><p class="section-kicker">SUGERENCIAS EN WEVERSE</p><h3 id="discoveryTitle">Buscar artistas de Weverse</h3><p class="muted small">Busca grupos y solistas, consulta su comunidad pública y agrégalos a tu lista.</p></div>
+            <span id="catalogCount" class="count-pill">13 comunidades en el directorio</span>
+          </div>
+          <form id="discoverForm" class="discovery-search" role="search">
+            <label class="field" for="communitySearch"><span>Nombre del grupo o artista</span><input id="communitySearch" type="search" autocomplete="off" placeholder="Ej. TXT, ENHYPEN, BLACKPINK…" aria-describedby="discoveryNote"></label>
+            <button id="discoverClear" class="button button-outline" type="button">Limpiar</button>
+          </form>
+          <p id="discoveryNote" class="discovery-note">Directorio inicial de comunidades públicas comprobadas. No es el catálogo completo de Weverse.</p>
+          <div id="discoverResults" class="discovery-results" aria-live="polite"><div class="empty-state">Cargando directorio…</div></div>
+          <p id="discoveryMessage" class="form-message" role="status"></p>
+        </section>
+
+        <!-- Formulario para añadir una comunidad mediante su enlace oficial. -->
+        <form id="communityForm" class="add-community-form">
+          <div class="form-intro"><strong>＋ ¿No aparece en el directorio?</strong><span class="muted small">Añade una comunidad con su enlace oficial.</span></div>
+          <label class="field"><span>Nombre del artista</span><input id="artistName" name="name" maxlength="40" placeholder="Ej. NCT 127" required></label>
+          <label class="field field-url"><span>Enlace oficial de Weverse</span><input id="artistUrl" name="url" type="url" placeholder="https://weverse.io/artist-slug" required></label>
+          <button class="button button-primary" type="submit">Añadir artista</button>
+          <p id="communityFormMessage" class="form-message" role="status"></p>
+        </form>
+      </section>
+
+      <div class="module-grid">
+        <!-- Highlights: avisos oficiales y controles del recolector público. -->
+        <section id="highlights" class="panel module-panel highlights-panel" aria-labelledby="highlightsTitle">
+          <div class="panel-heading">
+            <div class="heading-icon icon-teal">✦</div>
+            <div><p class="section-kicker">MÓDULO 01 · LO IMPORTANTE</p><h2 id="highlightsTitle">Highlights</h2><p class="muted small">Avisos oficiales encontrados y organizados.</p></div>
+            <span id="noticeCount" class="count-pill">0 avisos</span>
+          </div>
+          <!-- Controles del recolector y panel de diagnóstico de la última ejecución. -->
+          <div class="bot-box">
+            <div class="bot-topline"><div class="bot-symbol">✳</div><div class="bot-copy"><strong>Bot de avisos públicos</strong><span>Consulta páginas públicas de Weverse sin iniciar sesión.</span></div><span id="botBadge" class="status-badge status-idle">LISTO</span></div>
+            <button id="runBotButton" class="button button-bot" type="button"><span aria-hidden="true">◉</span> Buscar avisos ahora</button>
+            <p class="bot-disclaimer">El bot guarda únicamente título, comunidad, fecha disponible y enlace original. No usa cookies ni intenta superar verificaciones.</p>
+            <div id="botMessage" class="bot-message" role="status" hidden></div>
+            <details class="diagnostics"><summary>Ver diagnóstico técnico del bot</summary><pre id="botOutput">Aún no se ha ejecutado el bot.</pre></details>
+          </div>
+          <div class="list-heading"><strong>Lo más reciente</strong><span class="muted tiny">Avisos oficiales públicos</span></div>
+          <div id="noticeList" class="notice-list" aria-live="polite"><div class="empty-state">Cargando avisos…</div></div>
+        </section>
+
+        <!-- Lives: enlaces asociados a las comunidades que sigue la persona. -->
+        <section id="lives" class="panel module-panel" aria-labelledby="livesTitle">
+          <div class="panel-heading">
+            <div class="heading-icon icon-red">◉</div>
+            <div><p class="section-kicker">MÓDULO 02 · EN DIRECTO</p><h2 id="livesTitle">Lives</h2><p class="muted small">Transmisiones públicas recientes de las comunidades que sigues.</p></div>
+          </div>
+          <div class="live-sync-box">
+            <p>Consulta los índices públicos LIVE de tus artistas y reúne aquí los enlaces oficiales encontrados.</p>
+            <button id="syncLivesButton" class="button button-outline button-full" type="button">↻ Buscar Lives recientes de mis artistas</button>
+            <p id="livesSyncMessage" class="form-message" role="status" aria-live="polite"></p>
+            <details class="diagnostics"><summary>Ver diagnóstico de la búsqueda LIVE</summary><pre id="livesSyncOutput">Aún no se ha realizado una búsqueda.</pre></details>
+          </div>
+          <div id="liveList" class="live-list" aria-live="polite"><div class="empty-state">Todavía no hay transmisiones públicas cargadas.</div></div>
+          <details class="live-manual-details">
+            <summary>Agregar un enlace manualmente</summary>
+            <!-- Registro manual opcional como alternativa a la consulta automática. -->
+            <form id="liveForm" class="live-form">
+              <label class="field"><span>Artista</span><select id="liveCommunity" required><option value="">Cargando artistas…</option></select></label>
+              <label class="field"><span>Nombre del Live / enlace</span><input id="liveTitle" maxlength="140" required placeholder="Ej. Weverse Live de hoy"></label>
+              <label class="field"><span>Enlace oficial (Weverse o YouTube)</span><input id="liveUrl" type="url" required placeholder="https://…"></label>
+              <button class="button button-outline button-full" type="submit">＋ Guardar enlace en Lives</button>
+              <p id="liveMessage" class="form-message" role="status"></p>
+            </form>
+          </details>
+          <p class="live-disclaimer">La lista pública puede incluir transmisiones anteriores (VOD). No se indicará que un artista está en directo ahora sin una señal pública verificable. El recolector no inicia sesión ni intenta acceder a contenido restringido.</p>
+          <div class="module-footnote"><span class="pulse-dot"></span> Enlaces obtenidos del índice público de Weverse</div>
+        </section>
+
+        <!-- Notification Center: frecuencia, canales preferidos y tipos de alerta. -->
+        <section id="notifications" class="panel module-panel" aria-labelledby="notificationsTitle">
+          <div class="panel-heading">
+            <div class="heading-icon icon-violet">♧</div>
+            <div><p class="section-kicker">MÓDULO 03 · TUS PREFERENCIAS</p><h2 id="notificationsTitle">Notification Center</h2><p class="muted small">Elige qué avisos quieres priorizar.</p></div>
+          </div>
+          <!-- Preferencias locales de frecuencia, canales y clases de avisos. -->
+          <form id="preferencesForm" class="preferences-form">
+            <fieldset class="pref-fieldset">
+              <legend>Frecuencia</legend>
+              <div class="frequency-options">
+                <label class="frequency-card"><input type="radio" name="frequency" value="daily" checked><span><strong>Resumen diario</strong><small>Una vez al día a la hora que elijas</small></span></label>
+                <label class="frequency-card"><input type="radio" name="frequency" value="12h"><span><strong>Cada 12 horas</strong><small>Mañana y noche</small></span></label>
+                <label class="frequency-card"><input type="radio" name="frequency" value="realtime"><span><strong>Solo urgentes</strong><small>Lives y comunicados oficiales al instante</small></span></label>
+              </div>
+              <label class="time-choice" for="digestTime"><span>Enviar mi resumen a las</span><select id="digestTime" name="time"><option value="07:00">7:00 a. m.</option><option value="12:00">12:00 p. m.</option><option value="18:00">6:00 p. m.</option><option value="20:00" selected>8:00 p. m.</option><option value="22:00">10:00 p. m.</option></select></label>
+            </fieldset>
+            <fieldset class="pref-fieldset">
+              <legend>Canal de entrega</legend>
+              <div class="channel-options">
+                <label class="channel-card"><input type="checkbox" name="channel" value="push" checked><span class="channel-icon">⌁</span><strong>Web Push</strong></label>
+                <label class="channel-card"><input type="checkbox" name="channel" value="email"><span class="channel-icon">✉</span><strong>Correo</strong></label>
+                <label class="channel-card"><input type="checkbox" name="channel" value="mobile"><span class="channel-icon">▣</span><strong>Móvil</strong></label>
+              </div>
+              <p class="muted tiny channel-note">La selección se guarda como preferencia local; el envío externo todavía no está conectado.</p>
+            </fieldset>
+            <fieldset class="pref-fieldset">
+              <legend>Tipos de alerta</legend>
+              <div class="alert-preferences">
+                <label class="preference-row"><span><strong>Inicio de Lives</strong><small>Cuando tus artistas favoritos empiecen un directo.</small></span><input type="checkbox" data-alert="lives" checked><span class="switch-ui"></span></label>
+                <label class="preference-row"><span><strong>Comunicados oficiales</strong><small>Tours, comebacks y avisos de la agencia.</small></span><input type="checkbox" data-alert="official" checked><span class="switch-ui"></span></label>
+                <label class="preference-row"><span><strong>Posts de integrantes</strong><small>Agrupados en tu resumen, no uno por uno.</small></span><input type="checkbox" data-alert="members" checked><span class="switch-ui"></span></label>
+                <label class="preference-row"><span><strong>Merch y preventas</strong><small>Lanzamientos y fechas de venta.</small></span><input type="checkbox" data-alert="merch"><span class="switch-ui"></span></label>
+                <label class="preference-row"><span><strong>Comentarios de fans</strong><small>Desactivado recomendado para evitar spam.</small></span><input type="checkbox" data-alert="fan"><span class="switch-ui"></span></label>
+              </div>
+            </fieldset>
+            <div class="estimate-row"><span id="notificationEstimate">Recibirás aprox. 1 notificación al día</span><button id="savePreferences" class="button button-primary" type="submit">Guardar preferencias</button></div>
+            <p id="preferencesMessage" class="form-message" role="status"></p>
+          </form>
+        </section>
+
+        <!-- Clean Feed: búsqueda y filtro de los avisos de las comunidades seguidas. -->
+        <section id="feed" class="panel module-panel feed-panel" aria-labelledby="feedTitle">
+          <div class="panel-heading">
+            <div class="heading-icon icon-amber">☷</div>
+            <div><p class="section-kicker">MÓDULO 04 · SIN RUIDO</p><h2 id="feedTitle">Clean Feed</h2><p class="muted small">Solo verificados y filtrados por tus artistas favoritos.</p></div>
+          </div>
+          <!-- Campos que filtran el feed por texto y comunidad. -->
+          <div class="feed-controls">
+            <label class="field"><span>Buscar</span><input id="feedSearch" type="search" placeholder="Título o comunidad…"></label>
+            <label class="field"><span>Comunidad</span><select id="feedCommunity"><option value="all">Todas</option></select></label>
+          </div>
+          <div id="cleanFeedList" class="clean-feed-list"><div class="empty-state">Cargando feed…</div></div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pie de página con marca, nota académica y acceso a la fuente oficial. -->
+  <footer class="footer"><div class="wrap footer-inner"><a class="brand footer-brand" href="#inicio"><span class="brand-mark"><span></span><span></span><span></span></span><span>ArtistIsLive <b>AI</b></span></a><p>Proyecto académico · Datos públicos y referencias claramente identificadas.</p><a href="https://weverse.io/nct127/notice" target="_blank" rel="noopener noreferrer">Abrir Weverse ↗</a></div></footer>
+  <!-- Región accesible para mensajes breves de confirmación o error. -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
